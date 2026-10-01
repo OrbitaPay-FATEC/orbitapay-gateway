@@ -1,4 +1,4 @@
-package com.orbitapay.gateway.adapter.out;
+package com.orbitapay.gateway.seguranca;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -13,10 +13,10 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.orbitapay.gateway.application.port.out.VerificadorDeCredencial;
 import com.orbitapay.gateway.domain.Credencial;
 import com.orbitapay.gateway.domain.Perfil;
 import com.orbitapay.gateway.domain.TipoDeCredencial;
+import com.orbitapay.gateway.domain.VerificadorDeCredencial;
 
 @Component
 public class HmacVerificadorDeCredencial implements VerificadorDeCredencial {

@@ -1,4 +1,4 @@
-package com.orbitapay.gateway.adapter.in.web;
+package com.orbitapay.gateway.web;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

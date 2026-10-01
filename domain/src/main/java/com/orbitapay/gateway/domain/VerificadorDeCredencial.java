@@ -1,8 +1,6 @@
-package com.orbitapay.gateway.application.port.out;
+package com.orbitapay.gateway.domain;
 
 import java.util.Optional;
-
-import com.orbitapay.gateway.domain.Credencial;
 
 public interface VerificadorDeCredencial {
 

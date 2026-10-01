@@ -1,4 +1,4 @@
-package com.orbitapay.gateway.adapter.in.web;
+package com.orbitapay.gateway.web;
 
 import java.util.ArrayList;
 import java.util.Collections;

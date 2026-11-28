@@ -18,12 +18,17 @@ public class RequisicaoComIdentidade extends HttpServletRequestWrapper {
 
     private static final String CLIENTE_ID = "X-Cliente-Id";
     private static final String PERFIL = "X-Perfil";
-    private static final Set<String> CONTROLADOS_PELO_GATEWAY = Set.of("x-cliente-id", "x-perfil", "x-assinatura");
+    public static final String SEGREDO_INTERNO = "X-Orbita-Interno";
+    private static final Set<String> CONTROLADOS_PELO_GATEWAY =
+            Set.of("x-cliente-id", "x-perfil", "x-assinatura", "x-orbita-interno");
 
     private final Map<String, String> cabecalhosInjetados = new LinkedHashMap<>();
 
-    public RequisicaoComIdentidade(HttpServletRequest requisicao, Acesso acesso) {
+    public RequisicaoComIdentidade(HttpServletRequest requisicao, Acesso acesso, String segredoInterno) {
         super(requisicao);
+        if (segredoInterno != null && !segredoInterno.isBlank()) {
+            cabecalhosInjetados.put(SEGREDO_INTERNO, segredoInterno);
+        }
         if (acesso != null) {
             cabecalhosInjetados.put(PERFIL, acesso.perfil().name());
             if (acesso.clienteId() != null) {

@@ -1,10 +1,13 @@
 server:
-  port: 9000
+  port: ${PORT:9000}
 
 spring:
   application:
     name: gateway
   cloud:
+    # RefreshScope não é suportado por imagens nativas (GraalVM); as rotas são fixas.
+    refresh:
+      enabled: false
     gateway:
       server:
         webmvc:
@@ -53,6 +56,9 @@ spring:
                 - StripPrefix=1
 
 orbita:
+  segredo-interno: ${ORBITA_SEGREDO_INTERNO:}
+  http:
+    timeout-de-leitura: ${ORBITA_TIMEOUT_HTTP:5s}
   servicos:
     auth: ${AUTH_URL:http://localhost:9001}
     clientes: ${CLIENTES_URL:http://localhost:9002}

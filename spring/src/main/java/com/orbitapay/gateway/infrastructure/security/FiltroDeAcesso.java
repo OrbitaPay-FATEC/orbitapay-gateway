@@ -25,9 +25,11 @@ public class FiltroDeAcesso extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger(FiltroDeAcesso.class);
 
     private final AcessoUseCase acessoUseCase;
+    private final String segredoInterno;
 
-    public FiltroDeAcesso(AcessoUseCase acessoUseCase) {
+    public FiltroDeAcesso(AcessoUseCase acessoUseCase, String segredoInterno) {
         this.acessoUseCase = acessoUseCase;
+        this.segredoInterno = segredoInterno;
     }
 
     @Override
@@ -36,7 +38,7 @@ public class FiltroDeAcesso extends OncePerRequestFilter {
         Decisao decisao = acessoUseCase.decidirSeRequisicaoPodeSeguir(requisicao.getMethod(),
                 requisicao.getRequestURI(), lerTokenDoCookieDeSessao(requisicao), requisicao.getHeader(ASSINATURA));
         if (decisao.liberada()) {
-            cadeia.doFilter(new RequisicaoComIdentidade(requisicao, decisao.acesso()), resposta);
+            cadeia.doFilter(new RequisicaoComIdentidade(requisicao, decisao.acesso(), segredoInterno), resposta);
             return;
         }
         responderRequisicaoNegada(requisicao, resposta, decisao);

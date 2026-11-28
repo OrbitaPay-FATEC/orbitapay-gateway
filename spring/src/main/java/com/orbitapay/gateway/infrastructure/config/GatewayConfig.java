@@ -18,6 +18,7 @@ import com.orbitapay.gateway.application.gateway.IAutenticacaoGateway;
 import com.orbitapay.gateway.application.usecase.AcessoUseCase;
 import com.orbitapay.gateway.service.PermissaoService;
 import com.orbitapay.gateway.infrastructure.security.FiltroDeAcesso;
+import com.orbitapay.gateway.infrastructure.security.RequisicaoComIdentidade;
 
 @Configuration
 public class GatewayConfig {
@@ -33,11 +34,15 @@ public class GatewayConfig {
     }
 
     @Bean
-    public RestClient authRestClient(@Value("${orbita.servicos.auth}") String url) {
+    public RestClient authRestClient(@Value("${orbita.servicos.auth}") String url,
+            @Value("${orbita.segredo-interno:}") String segredoInterno,
+            @Value("${orbita.http.timeout-de-leitura:5s}") Duration timeoutDeLeitura) {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Duration.ofSeconds(2));
-        fabrica.setReadTimeout(Duration.ofSeconds(5));
-        return RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
+        fabrica.setReadTimeout(timeoutDeLeitura);
+        return RestClient.builder().baseUrl(url).requestFactory(fabrica)
+                .defaultHeader(RequisicaoComIdentidade.SEGREDO_INTERNO, segredoInterno)
+                .build();
     }
 
     @Bean
@@ -56,8 +61,10 @@ public class GatewayConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<FiltroDeAcesso> filtroDeAcesso(AcessoUseCase acessoUseCase) {
-        FilterRegistrationBean<FiltroDeAcesso> registro = new FilterRegistrationBean<>(new FiltroDeAcesso(acessoUseCase));
+    public FilterRegistrationBean<FiltroDeAcesso> filtroDeAcesso(AcessoUseCase acessoUseCase,
+            @Value("${orbita.segredo-interno:}") String segredoInterno) {
+        FilterRegistrationBean<FiltroDeAcesso> registro =
+                new FilterRegistrationBean<>(new FiltroDeAcesso(acessoUseCase, segredoInterno));
         registro.addUrlPatterns("/*");
         registro.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
         return registro;

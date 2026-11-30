@@ -1,0 +1,14 @@
+# Render Blueprint do serviço orbitapay-gateway (imagem pronta, gerada pela pipeline deste repositório).
+# Serve para recriar o serviço do zero: Render -> New -> Blueprint -> este repositório,
+# Blueprint Path = deploy/render.yaml. O grupo de variáveis orbitapay-interno (segredo interno e
+# URLs dos serviços) é compartilhado e está descrito no orbitapay-workspace.
+services:
+  - type: web
+    name: orbitapay-gateway
+    runtime: image
+    image:
+      url: ghcr.io/orbitapay-fatec/orbitapay-gateway:latest
+    plan: free
+    region: virginia
+    envVars:
+      - fromGroup: orbitapay-interno

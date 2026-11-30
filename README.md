@@ -6,7 +6,7 @@ Porta de entrada do app: roteia as chamadas, confere a sessão e a assinatura no
 
 - Java 21 + Spring Boot 4, Clean Architecture (módulos `domain` e `spring`)
 - Imagem Docker com **GraalVM Native Image** (padrão) ou JVM (`--target jvm`)
-- Deploy próprio: pipeline no GitHub Actions -> imagem no GHCR -> Render (veja [Deploy](#deploy))
+- Deploy próprio: GitHub Actions -> imagem no GHCR -> Render (veja [Deploy](#deploy))
 
 ## Rodando
 
@@ -21,22 +21,15 @@ Para subir o sistema inteiro (todos os serviços, MongoDB, RabbitMQ e o app), us
 
 ## Deploy
 
+Tudo está em [`.github/workflows/pipeline.yml`](.github/workflows/pipeline.yml):
+
 ```
-push na main ─► CI (mvn verify) ─► imagem GraalVM native ─► GHCR ─► Render ─► confere versão + smoke test
-                                   ghcr.io/orbitapay-fatec/orbitapay-gateway:sha-<commit> e :latest
+push / pull request ─► testes (mvn verify)
+push na main        ─► testes ─► build da imagem GraalVM ─► push no GHCR ─► Render atualiza o serviço
 ```
 
-| Arquivo | Papel |
-|---|---|
-| `.github/workflows/ci.yml` | Testes em todo pull request e em pushes fora da `main` |
-| `.github/workflows/deploy.yml` | Na `main`: testes → build da imagem nativa → push no GHCR → deploy hook da Render → espera o cabeçalho `X-Orbita-Versao` mostrar a versão nova → smoke test (`GET /api/ativos -> 200`) |
-| `deploy/render.yaml` | Definição do Web Service `orbitapay-gateway` na Render (imagem pronta, plano free), para recriar o serviço do zero |
-| `Dockerfile` | Build GraalVM Native Image (`--target nativo`, padrão) ou JVM (`--target jvm`); `--build-arg VERSAO=...` grava a versão |
-
-- **Produção**: https://orbitapay-gateway.onrender.com · environment `producao` do GitHub (histórico de deploys em *Deployments*).
-- **Secret necessário** (environment `producao`): `RENDER_DEPLOY_HOOK` (Render → serviço → *Settings* → *Deploy Hook*).
-- **Rollback**: *Actions → Deploy → Run workflow* com `versao` = tag de uma imagem anterior (ex.: `sha-1a2b3c4`);
-  as tags ficam em *Packages* deste repositório.
-- **Versão no ar**: `curl -sI https://orbitapay-gateway.onrender.com | grep -i x-orbita-versao`.
-- Plano free da Render: o serviço dorme após 15 min sem tráfego e acorda em ~1 min no primeiro acesso.
-
+- Imagem: `ghcr.io/orbitapay-fatec/orbitapay-gateway:latest`
+- Produção: https://orbitapay-gateway.onrender.com
+- Secret `RENDER_DEPLOY_HOOK` no environment `producao` (Render → serviço → *Settings* → *Deploy Hook*)
+- `deploy/render.yaml`: como o serviço está configurado na Render (para recriá-lo do zero)
+- Voltar versão: Render → serviço → *Deploys* → *Rollback* no deploy anterior
